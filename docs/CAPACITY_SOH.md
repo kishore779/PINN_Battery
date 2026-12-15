@@ -3,8 +3,7 @@
 This is a synthetic ageing experiment. PACK_SEED defaults to 42. The engine
 draws initial Ah, resistance and cooling uniformly in [2.94,3.06],
 [0.036,0.044] ohm and [0.9,1.1]. Cell 37 (last cell in smaller packs)
-gets a 1.5× ageing resistance proxy. The Phase I damage index still changes
-PINN inputs independently. A discharge wrap completes one cycle. Charging
+gets a 1.5× ageing resistance proxy. The Phase I damage index increases ECM resistance during repeated discharge. A discharge wrap completes one cycle. Charging
 samples contribute to exposure but do not increment the cycle counter.
 
 At each wrap, take mean PINN temperature T in °C, mean effective rate C and
@@ -17,8 +16,7 @@ SOH has a 1% numerical floor. Coefficients and bands are modelling assumptions.
 Good begins at 90%, Watch at 80%, Degraded below 80%. Capacity is Q0 times h.
 Imbalance uses population standard deviation and range. Sum consecutive groups
 of P capacities and take the minimum across S. Full usable Wh uses 3.6 S volts.
-SOC is the complement of scenario discharge progress. Voltage approximates
-3 + 1.2 SOC + cell current × R(2−h). Parallel current sharing is idealized.
+The ECM supplies Coulomb-counted SOC and terminal voltage. Read the [pack model](PACK_MODEL.md) for current sharing and thermal assumptions.
 
 ## Reproduction
 
@@ -40,3 +38,7 @@ GET /api/capacity/pack and /api/capacity/cells return live estimates.
 GET /api/capacity/cell/37/forecast?horizon=10&model=gru returns up to
 120 history points, ten future estimates and both baselines. HTTP 409 means
 warm-up. WebSocket forecast arrays use cell ID minus one and offset minus one.
+
+## Independent reference
+
+The [validation runner](PHASE2_VALIDATION.md) compares capacity trajectories and the saved forecasters with separate Chen2020 SPMe cycling with SEI growth. Place optional NASA PCoE files under `data/`. The loader accepts original `B####.mat` discharge structs or a tidy CSV with `nasa` in its filename and columns `capacity_ah`, `mean_temp_C`, `mean_current_A`. Files need at least 28 usable cycles. PINN stress and resistance are derived proxies for NASA inputs.

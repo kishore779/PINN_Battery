@@ -1,5 +1,8 @@
 from digital_twin.charging import Profile, Decision, Status
+from digital_twin.anomaly import Fault
 import asyncio
+import json
+from pathlib import Path
 from typing import Literal
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -27,6 +30,11 @@ class Cell(BaseModel):
     risk: str
     eff_c_rate: float
     voltage: float
+    current_A: float
+    soc: float
+    ecm_T_C: float
+    heat_W: float
+    anomaly_status: Literal["Healthy", "Warning", "Abnormal"] = "Healthy"
     q0_ah: float
     capacity_ah: float
     soh: float
@@ -57,7 +65,32 @@ class Rank(BaseModel):
     deviation_C: float
 
 
+class Finding(BaseModel):
+    cell_id: int
+    status: Literal["Healthy", "Warning", "Abnormal"]
+    score: float
+    reasons: list[str]
+
+
+class FaultTruth(Fault):
+    active: bool
+
+
+class Signal(BaseModel):
+    value: float
+    mean: float
+    std: float
+    residual: float
+
+
+class ResidualSample(BaseModel):
+    time_s: float
+    signals: dict[str, Signal]
+
+
 class State(BaseModel):
+    anomaly: list[Finding]
+    faults: list[FaultTruth]
     charging: Status
     capacity: Summary
     cell_history_soh: list[list[float]]
@@ -72,6 +105,10 @@ class State(BaseModel):
     scenario_description: str
     intervention_active: bool
     sim_time: float
+    simulation_seconds: float
+    seed: int
+    ambient_C: float
+    cooling: float
     cycle_count: int
     t_norm: float
     running: bool
@@ -129,6 +166,7 @@ def capacity() -> Summary:
 
 
 @router.get("/api/capacity/cells")
+@router.get("/api/pack/cells")
 def cells() -> list[Cell]:
     return snapshot().cells
 
@@ -189,3 +227,47 @@ def stop() -> Status:
 @router.get("/api/charging/status")
 def status() -> Status:
     return snapshot().charging
+
+
+@router.get("/api/anomaly/cells")
+def anomaly_cells() -> list[Finding]:
+    return snapshot().anomaly
+
+
+@router.get("/api/anomaly/ranking")
+def anomaly_ranking() -> list[Finding]:
+    return sorted(anomaly_cells(), key=lambda row: -row.score)
+
+
+@router.get("/api/anomaly/cell/{id}/residuals")
+def anomaly_history(id: int) -> list[ResidualSample]:
+    engine = get_engine()
+    with engine.lock:
+        if id not in engine.cells:
+            raise HTTPException(404, "Unknown cell")
+        return list(engine.detector.history[id - 1]) if engine.detector else []
+
+
+@router.post("/api/faults/inject")
+def inject_fault(fault: Fault) -> list[FaultTruth]:
+    engine = get_engine()
+    with engine.lock:
+        try:
+            engine.inject_fault(fault)
+        except ValueError as error:
+            raise HTTPException(404, str(error)) from error
+        return engine.fault_truth()
+
+
+class ClearFaults(BaseModel):
+    cell_id: int | None = Field(None, ge=1)
+
+
+@router.post("/api/faults/clear")
+def clear_faults(body: ClearFaults | None = None) -> list[FaultTruth]:
+    engine = get_engine()
+    with engine.lock:
+        if body and body.cell_id and body.cell_id not in engine.cells:
+            raise HTTPException(404, "Unknown cell")
+        engine.clear_faults(body.cell_id if body else None)
+        return engine.fault_truth()

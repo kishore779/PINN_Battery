@@ -77,4 +77,5 @@ flowchart LR
 | `tests/` | Model, API, persistence and integration tests |
 | `archive/` | Phase I notebooks, checkpoints and associated metadata |
 
+Run `python -m pytest -q` for tests and `python -m scripts.run_validation` for the PyBaMM and policy comparisons. See [START](START.md), [validation](docs/PHASE2_VALIDATION.md) and the [demo walkthrough](docs/DEMO_SCRIPT.md).
 Run `python -m pytest -q` for tests and `python -m scripts.run_validation` for the PyBaMM and policy comparisons. See [START](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/START.md), [validation](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/docs/PHASE2_VALIDATION.md) and the [demo walkthrough](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/docs/DEMO_SCRIPT.md).

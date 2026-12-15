@@ -1,0 +1,659 @@
+{
+  "threshold": 12.882446194903087,
+  "target_false_alarm_rate": 0.01,
+  "baselines": {
+    "Median temperature baseline": 1.235260009765625,
+    "Signal-statistics baseline": 12.27887869808469
+  },
+  "metrics": {
+    "Reference residuals": {
+      "tp": 502,
+      "fp": 563,
+      "fn": 583,
+      "tn": 10664,
+      "fault_runs": 32,
+      "missed_runs": 11,
+      "top1_count": 24,
+      "top3_count": 31,
+      "precision": 0.47136150234741786,
+      "recall": 0.4626728110599078,
+      "f1": 0.4669767441860465,
+      "false_alarm_rate": 0.050146967132804844,
+      "mean_detection_s": 763.333333333333,
+      "top1": 0.75,
+      "top3": 0.96875
+    },
+    "Median temperature baseline": {
+      "tp": 560,
+      "fp": 1223,
+      "fn": 525,
+      "tn": 10004,
+      "fault_runs": 32,
+      "missed_runs": 4,
+      "top1_count": 17,
+      "top3_count": 23,
+      "precision": 0.3140773976444195,
+      "recall": 0.5161290322580645,
+      "f1": 0.3905160390516039,
+      "false_alarm_rate": 0.10893382025474303,
+      "mean_detection_s": 819.9999999999994,
+      "top1": 0.53125,
+      "top3": 0.71875
+    },
+    "Signal-statistics baseline": {
+      "tp": 517,
+      "fp": 893,
+      "fn": 568,
+      "tn": 10334,
+      "fault_runs": 32,
+      "missed_runs": 8,
+      "top1_count": 23,
+      "top3_count": 29,
+      "precision": 0.36666666666666664,
+      "recall": 0.47649769585253454,
+      "f1": 0.41442885771543087,
+      "false_alarm_rate": 0.07954039369377394,
+      "mean_detection_s": 227.49999999999991,
+      "top1": 0.71875,
+      "top3": 0.90625
+    }
+  },
+  "cases": [
+    {
+      "seed": 100,
+      "scenario": "S1",
+      "fault": "resistance",
+      "severity": 0.35,
+      "target": 4,
+      "detection_s": {
+        "Reference residuals": 2309.9999999999986,
+        "Median temperature baseline": 2659.999999999998,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 101,
+      "scenario": "S1",
+      "fault": "resistance",
+      "severity": 0.85,
+      "target": 5,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 2589.999999999998,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 102,
+      "scenario": "S1",
+      "fault": "cooling",
+      "severity": 0.35,
+      "target": 6,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": 490.0000000000001
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 103,
+      "scenario": "S1",
+      "fault": "cooling",
+      "severity": 0.85,
+      "target": 7,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 909.9999999999998,
+        "Signal-statistics baseline": 210.00000000000006
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 104,
+      "scenario": "S1",
+      "fault": "capacity",
+      "severity": 0.35,
+      "target": 8,
+      "detection_s": {
+        "Reference residuals": 2659.999999999998,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 210.00000000000006
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 7,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 105,
+      "scenario": "S1",
+      "fault": "capacity",
+      "severity": 0.85,
+      "target": 2,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 9,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 106,
+      "scenario": "S1",
+      "fault": "overheat",
+      "severity": 0.35,
+      "target": 3,
+      "detection_s": {
+        "Reference residuals": 1119.9999999999995,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 107,
+      "scenario": "S1",
+      "fault": "overheat",
+      "severity": 0.85,
+      "target": 4,
+      "detection_s": {
+        "Reference residuals": 210.00000000000006,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 108,
+      "scenario": "S1",
+      "fault": null,
+      "severity": null,
+      "target": null,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {}
+    },
+    {
+      "seed": 109,
+      "scenario": "S2",
+      "fault": "resistance",
+      "severity": 0.35,
+      "target": 6,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 1329.9999999999995,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 110,
+      "scenario": "S2",
+      "fault": "resistance",
+      "severity": 0.85,
+      "target": 7,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 1259.9999999999993,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 111,
+      "scenario": "S2",
+      "fault": "cooling",
+      "severity": 0.35,
+      "target": 8,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 3,
+        "Signal-statistics baseline": 4
+      }
+    },
+    {
+      "seed": 112,
+      "scenario": "S2",
+      "fault": "cooling",
+      "severity": 0.85,
+      "target": 2,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 140.0,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 113,
+      "scenario": "S2",
+      "fault": "capacity",
+      "severity": 0.35,
+      "target": 3,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 140.0,
+        "Signal-statistics baseline": 979.9999999999995
+      },
+      "final_rank": {
+        "Reference residuals": 3,
+        "Median temperature baseline": 6,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 114,
+      "scenario": "S2",
+      "fault": "capacity",
+      "severity": 0.85,
+      "target": 4,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 3,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 115,
+      "scenario": "S2",
+      "fault": "overheat",
+      "severity": 0.35,
+      "target": 5,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 1329.9999999999995
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 116,
+      "scenario": "S2",
+      "fault": "overheat",
+      "severity": 0.85,
+      "target": 6,
+      "detection_s": {
+        "Reference residuals": 280.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 117,
+      "scenario": "S2",
+      "fault": null,
+      "severity": null,
+      "target": null,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {}
+    },
+    {
+      "seed": 118,
+      "scenario": "S3",
+      "fault": "resistance",
+      "severity": 0.35,
+      "target": 8,
+      "detection_s": {
+        "Reference residuals": 1749.999999999999,
+        "Median temperature baseline": 2099.9999999999986,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 119,
+      "scenario": "S3",
+      "fault": "resistance",
+      "severity": 0.85,
+      "target": 2,
+      "detection_s": {
+        "Reference residuals": 280.0,
+        "Median temperature baseline": 2029.9999999999986,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 120,
+      "scenario": "S3",
+      "fault": "cooling",
+      "severity": 0.35,
+      "target": 3,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 5,
+        "Signal-statistics baseline": 2
+      }
+    },
+    {
+      "seed": 121,
+      "scenario": "S3",
+      "fault": "cooling",
+      "severity": 0.85,
+      "target": 4,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 630.0,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 3,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 122,
+      "scenario": "S3",
+      "fault": "capacity",
+      "severity": 0.35,
+      "target": 5,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 210.00000000000006
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 5,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 123,
+      "scenario": "S3",
+      "fault": "capacity",
+      "severity": 0.85,
+      "target": 6,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 140.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 9,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 124,
+      "scenario": "S3",
+      "fault": "overheat",
+      "severity": 0.35,
+      "target": 7,
+      "detection_s": {
+        "Reference residuals": 630.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 2,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 125,
+      "scenario": "S3",
+      "fault": "overheat",
+      "severity": 0.85,
+      "target": 8,
+      "detection_s": {
+        "Reference residuals": 210.00000000000006,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 2,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 126,
+      "scenario": "S3",
+      "fault": null,
+      "severity": null,
+      "target": null,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {}
+    },
+    {
+      "seed": 127,
+      "scenario": "S4",
+      "fault": "resistance",
+      "severity": 0.35,
+      "target": 3,
+      "detection_s": {
+        "Reference residuals": 2449.999999999998,
+        "Median temperature baseline": 2659.999999999998,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 128,
+      "scenario": "S4",
+      "fault": "resistance",
+      "severity": 0.85,
+      "target": 4,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 2659.999999999998,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 129,
+      "scenario": "S4",
+      "fault": "cooling",
+      "severity": 0.35,
+      "target": 5,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 7,
+        "Median temperature baseline": 4,
+        "Signal-statistics baseline": 7
+      }
+    },
+    {
+      "seed": 130,
+      "scenario": "S4",
+      "fault": "cooling",
+      "severity": 0.85,
+      "target": 6,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 2799.9999999999977,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 2,
+        "Signal-statistics baseline": 4
+      }
+    },
+    {
+      "seed": 131,
+      "scenario": "S4",
+      "fault": "capacity",
+      "severity": 0.35,
+      "target": 7,
+      "detection_s": {
+        "Reference residuals": 2659.999999999998,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 769.9999999999998
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 7,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 132,
+      "scenario": "S4",
+      "fault": "capacity",
+      "severity": 0.85,
+      "target": 8,
+      "detection_s": {
+        "Reference residuals": 140.0,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 2,
+        "Median temperature baseline": 9,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 133,
+      "scenario": "S4",
+      "fault": "overheat",
+      "severity": 0.35,
+      "target": 2,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 134,
+      "scenario": "S4",
+      "fault": "overheat",
+      "severity": 0.85,
+      "target": 3,
+      "detection_s": {
+        "Reference residuals": 210.00000000000006,
+        "Median temperature baseline": 70.0,
+        "Signal-statistics baseline": 70.0
+      },
+      "final_rank": {
+        "Reference residuals": 1,
+        "Median temperature baseline": 1,
+        "Signal-statistics baseline": 1
+      }
+    },
+    {
+      "seed": 135,
+      "scenario": "S4",
+      "fault": null,
+      "severity": null,
+      "target": null,
+      "detection_s": {
+        "Reference residuals": null,
+        "Median temperature baseline": null,
+        "Signal-statistics baseline": null
+      },
+      "final_rank": {}
+    }
+  ]
+}

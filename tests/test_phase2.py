@@ -154,7 +154,8 @@ def test_s6_and_reset():
     e._last_risk[37] = "warning"
     e._tick()
     assert e.intervention_active
-    assert e.cells[37]["eff_c_rate"] < e.cells[1]["eff_c_rate"]
+    assert e.cells[37]["current_A"] == pytest.approx(3 * 1.5 * 0.65)
+    assert e.cells[1]["current_A"] == pytest.approx(e.cells[37]["current_A"])
     e.set_scenario("S1")
     e.reset()
     assert first == e.snapshot()["cells"]

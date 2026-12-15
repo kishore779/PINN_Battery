@@ -21,7 +21,7 @@ app.add_middleware(
 
 ROOT = Path(__file__).parent.parent.parent
 DATA = ROOT / "data" / "demo"
-PROJECT = ROOT / "PINN_EV_BATTERY_PROJECT"
+PROJECT = ROOT / "archive" / "PINN_EV_BATTERY_PROJECT"
 
 
 def _load_json(path: Path) -> Any:
@@ -250,3 +250,6 @@ import sys
 sys.path.insert(0, str(ROOT.resolve()))
 from .live import router
 app.include_router(router)
+
+from .scenario_runs import router as scenario_router
+app.include_router(scenario_router)

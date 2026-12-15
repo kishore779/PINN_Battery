@@ -1,3 +1,4 @@
+import { LiveProvider, useLive, liveApi } from "./live";
 import ChargingAdvisor from "./pages/ChargingAdvisor"
 import { useState, useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
@@ -71,6 +72,7 @@ function mapPackToScenario(pack: PackSnapshot | null, instance: ScenarioInstance
 }
 
 function AppInner() {
+  const live=useLive();
   const navigate = useNavigate();
   const location = useLocation();
   const [state, setState] = useState<AppState>({
@@ -209,7 +211,7 @@ function AppInner() {
 
   useEffect(() => {
     // Check backend
-    fetch("http://localhost:8000/api/health", { signal: AbortSignal.timeout(1500) })
+    fetch(liveApi+"/api/health", { signal: AbortSignal.timeout(1500) })
       .then(r => r.ok && setState(s => ({ ...s, isBackendOnline: true })))
       .catch(() => {});
 
@@ -270,9 +272,9 @@ function AppInner() {
 
         {/* Status */}
         <div className="px-3 py-3 border-t border-graphite-700">
-          <div className={`flex items-center gap-1.5 text-xs ${state.isBackendOnline ? "text-green-400" : "text-slate-500"}`}>
-            {state.isBackendOnline ? <Wifi size={12} /> : <WifiOff size={12} />}
-            {sidebarOpen && <span>{state.isBackendOnline ? "API connected" : "Demo mode"}</span>}
+          <div className={`flex items-center gap-1.5 text-xs ${live ? "text-green-400" : "text-slate-500"}`}>
+            {live ? <Wifi size={12} /> : <WifiOff size={12} />}
+            {sidebarOpen && <span>{live ? "Live connected" : "DEMO DATA"}</span>}
           </div>
         </div>
       </aside>
@@ -292,7 +294,7 @@ function AppInner() {
           <div className="flex items-center gap-3 flex-shrink-0">
             <span className="sim-badge">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              SIMULATION / PRECOMPUTED DATA
+              {live ? "SIMULATION · LIVE CONNECTION" : "DEMO DATA"}
             </span>
             {state.pack && (
               <span className="text-xs text-slate-500 font-mono">
@@ -326,7 +328,7 @@ function AppInner() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppInner />
+      <LiveProvider><AppInner /></LiveProvider>
     </BrowserRouter>
   );
 }

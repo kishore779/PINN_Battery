@@ -1,59 +1,36 @@
-# PINN Digital Twin — Quick Start
+# Start the Battery Twin
 
-## 1. Backend (FastAPI)
+Use Python 3.11+ and Node.js 22.12+.
+
 ```bash
-# From repository root, Python 3.11+
-pip install -r backend/requirements.txt
-python backend/run.py          # starts on http://localhost:8000
-# API docs: http://localhost:8000/docs
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python backend/run.py
 ```
 
-## 2. Frontend (React + Vite)
+In a second terminal:
+
 ```bash
 cd frontend
-npm install                    # first time only
-npm run dev                    # starts on http://localhost:5173
+npm ci
+npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Open http://localhost:5173. The API runs on port 8000. Its endpoint schemas are at [Swagger UI](http://localhost:8000/docs). For another server, set the frontend `VITE_API_URL` and configure the backend CORS origins as needed.
 
-## Demo mode (no backend needed)
-The frontend falls back to static demo files in `frontend/public/demo/`
-when the FastAPI server is not running. Health shows replay SOH. Forecasts and charging need FastAPI.
+1. Open **Scenario Analysis → Scenario Control**. Select **Run and save** to store a deterministic trace and apply those settings to a live session. Pause, resume and reset control the live session.
+2. Use **Predictive Health**, **3D Battery Twin**, **Charging Advisor** and **Anomaly Detection** to inspect the simulation. The connected engine supplies current readings. **DEMO DATA** identifies the offline capture.
+3. Select a saved run and choose **Download Report**. The PDF reads that run from the database. Live changes after saving do not edit the stored trace.
 
-## Pages
-| Path | Page |
-|---|---|
-| / | Overview — pack summary, risk counts, fault cells |
-| /pack | Battery Pack — 10×10 cell grid |
-| /cell | Cell Inspection — time-series charts |
-| /health | Predictive Health — Live virtual BMS and cycle forecasts |
-| /multiphysics | Multiphysics Insights — PC-MP-PINN concentration/stress |
-| /anomaly | Anomaly Detection — signal-statistics detector |
-| /intervention | BMS Intervention — S6 charge-rate sweep |
-| /scenarios | Scenario Analysis — S1–S6 matrix |
-| /models | Model Information — catalog + known limitations |
-| /charging | Software-only charging advisor |
-| /twin3d | Replay risk view and selectable live SOH layer |
-
-## Phase II
-
-Use one FastAPI worker. Live pages connect to localhost port 8000. The first
-live request starts S1. The original replay scenario picker controls replay
-pages only. To accelerate live cycles or switch scenarios use Swagger at
-http://localhost:8000/docs or run
+The default database is `pinn_runs.sqlite3`. Set `DATABASE_URL` to a reachable `postgresql://user:password@host/database` URL to use PostgreSQL. `PACK_S`, `PACK_P` and `PACK_SEED` set startup defaults. Scenario Control can change them at runtime. The default pack starts full and discharges when running. Forecasts need eight completed cycles.
 
 ```bash
-curl -X POST http://localhost:8000/api/live/control -H 'Content-Type: application/json' -d '{"scenario":"S6","running":true,"speed":8,"reset":true}'
+python -m pytest -q
+python -m scripts.run_validation
+cd frontend
+npm run build
+npm run lint
 ```
 
-Forecasts need eight complete discharge cycles. For charging, allow some
-discharge first. The pack starts full. Stop returns to scenario discharge.
-Set PACK_S, PACK_P and PACK_SEED before startup to change the live topology
-and variation. Replay files remain fixed. Flask and FastAPI use separate
-processes, so running Flask is optional.
-
-From repository root run `python -m pytest tests -q` and
-`python -m tests.test_phase2` for the capacity comparison. Training
-instructions and validation are in [Capacity](docs/CAPACITY_SOH.md),
-[Charging](docs/SMART_CHARGING.md) and [Results](docs/PHASE2_VALIDATION.md).
+See the [architecture, endpoint table and folder map](README.md), or follow the [seeded demonstration](docs/DEMO_SCRIPT.md).

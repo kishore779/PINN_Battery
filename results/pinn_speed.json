@@ -1,0 +1,24 @@
+{
+  "samples": 121,
+  "duration_s": 720,
+  "repeats": 5,
+  "comparison": "Warmed temperature inference vs full SPMe build/solve; different model outputs",
+  "pinn_seconds": [
+    0.0006710910020046867,
+    0.0015088209984241985,
+    0.0010430520014779177,
+    0.0008579780005675275,
+    0.0009166300005745143
+  ],
+  "spme_seconds": [
+    0.3350910310000472,
+    0.346439177999855,
+    0.33752656700016814,
+    0.33682856499945046,
+    0.3327097490000597
+  ],
+  "pinn_median_s": 0.0009166300005745143,
+  "spme_median_s": 0.33682856499945046,
+  "speedup": 367.46404196713735,
+  "temperature_rmse_C": 2.5612661564209422
+}

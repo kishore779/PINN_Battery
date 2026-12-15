@@ -1,3 +1,4 @@
+import ScenarioControl from "../components/ScenarioControl";
 import { useMemo } from "react";
 import type { AppState } from "../App";
 import type { ScenarioInfo } from "../types";
@@ -36,6 +37,7 @@ export default function ScenarioAnalysis({ state, setSelectedScenario }: Props) 
         <p className="text-sm text-slate-500">S1–S6 canonical scenario definitions · v1_scenario_matrix.csv</p>
       </div>
 
+      <ScenarioControl />
       {/* Comparison table */}
       <div className="card overflow-x-auto">
         <h2 className="text-sm font-bold text-slate-200 mb-3">Scenario Matrix</h2>

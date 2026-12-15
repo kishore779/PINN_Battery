@@ -1,5 +1,5 @@
-import { shade, useLive, type LiveCell } from "../live";
-import { useRef, useState, Suspense, useMemo } from "react";
+import { anomalyColor, shade, usePackData, type LiveCell } from "../live";
+import { useRef, useState, Suspense, useMemo, useLayoutEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html, Text } from "@react-three/drei";
 import * as THREE from "three";
@@ -311,7 +311,8 @@ export default function BatteryTwin3D({
   setSelectedScenario,
 }: Props) {
   const [health, toggle] = useState(false);
-  const live = useLive();
+  const { data: live, online } = usePackData();
+  const [layer, setLayer] = useState<Layer>("SOH");
   const {
     pack,
     faultCells,
@@ -333,19 +334,52 @@ export default function BatteryTwin3D({
     : "—";
   if (health)
     return (
-      <div className="card">
-        <button onClick={() => toggle(false)}>← Replay risk layer</button> ·
-        Simulated SOH · green 100% to red ≤80%
+      <main className="space-y-4">
+        <div className="card flex flex-wrap gap-4">
+          <button onClick={() => toggle(false)}>← Replay risk layer</button>
+          <strong>{online ? "Simulated pack" : "DEMO DATA"}</strong>
+          <label>
+            Layer{" "}
+            <select
+              className="bg-slate-800"
+              value={layer}
+              onChange={(e) => setLayer(e.target.value as Layer)}
+            >
+              {layers.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <span className="text-slate-400">{legend[layer]}</span>
+        </div>
         {live ? (
-          <HealthScene
-            cells={live.cells}
-            selected={selectedCell}
-            select={setSelectedCell}
-          />
+          <div className="grid xl:grid-cols-[3fr_1fr] gap-4">
+            <section className="card">
+              <HealthScene
+                cells={live.cells}
+                selected={selectedCell}
+                select={setSelectedCell}
+                layer={layer}
+                limiter={live.charging.last?.limiting_cell}
+              />
+            </section>
+            <section className="card">
+              <LiveCellDetails
+                cell={live.cells.find((c) => c.cell_id === selectedCell)}
+              />
+            </section>
+          </div>
         ) : (
-          <p>Live engine offline</p>
+          <p>Waiting for pack data.</p>
         )}
-      </div>
+        {live?.charging.last && layer === "Charging limit" && (
+          <p>
+            Cell {live.charging.last.limiting_cell} ·{" "}
+            {live.charging.last.factor} ·{" "}
+            {live.charging.last.permitted.toFixed(3)} A permitted
+          </p>
+        )}
+      </main>
     );
 
   return (
@@ -361,7 +395,7 @@ export default function BatteryTwin3D({
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button className="text-cyan-300" onClick={() => toggle(true)}>
-            Live SOH layer
+            ECM and health layers
           </button>
           {/* Scenario instance selector */}
           <div className="flex items-center gap-2">
@@ -617,44 +651,158 @@ export default function BatteryTwin3D({
   );
 }
 
-export function HealthScene({
+const layers = [
+  "SOH",
+  "Anomaly",
+  "Voltage",
+  "Heat generation",
+  "Charging limit",
+] as const;
+type Layer = (typeof layers)[number];
+const legend: Record<Layer, string> = {
+  SOH: "Green near 100% · red at or below 80%",
+  Anomaly: "Green healthy · amber warning · red abnormal",
+  Voltage: "Purple lowest · cyan highest in this pack",
+  "Heat generation": "Purple lowest · orange highest in this pack",
+  "Charging limit": "Pink marks the charging limit cell",
+};
+
+function LiveCellDetails({ cell: c }: { cell?: LiveCell }) {
+  if (!c) return <p>Select a cell to inspect its live state.</p>;
+  const fields = [
+    ["Anomaly", c.anomaly_status],
+    ["PINN risk", c.risk],
+    ["Health band", c.band],
+    ["Voltage", c.voltage.toFixed(4) + " V"],
+    ["Current", c.current_A.toFixed(3) + " A"],
+    ["SOC", (100 * c.soc).toFixed(2) + "%"],
+    ["SOH", (100 * c.soh).toFixed(2) + "%"],
+    ["Capacity", c.capacity_ah.toFixed(3) + " / " + c.q0_ah.toFixed(3) + " Ah"],
+    [
+      "ECM / PINN temperature",
+      c.ecm_T_C.toFixed(2) + " / " + c.T_C.toFixed(2) + " °C",
+    ],
+    ["Heat generation", c.heat_W.toFixed(3) + " W"],
+    ["Resistance", (1000 * c.resistance).toFixed(2) + " mΩ"],
+    [
+      "Radial / tangential stress",
+      c.sigma_r_MPa.toFixed(2) + " / " + c.sigma_t_MPa.toFixed(2) + " MPa",
+    ],
+    ["Surface concentration", c.c_surface_pct.toFixed(2) + "%"],
+    ["Effective rate", c.eff_c_rate.toFixed(3) + " C"],
+  ];
+  return (
+    <>
+      <h2 className="text-lg">Cell {c.cell_id}</h2>
+      <dl className="space-y-2">
+        {fields.map(([label, value]) => (
+          <div className="border-b border-slate-800 py-1" key={label}>
+            <dt className="text-slate-400">{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+function InstancedPack({
   cells,
   selected,
   select,
+  layer,
+  limiter,
 }: {
   cells: LiveCell[];
   selected: number;
   select?: (id: number) => void;
+  layer: Layer;
+  limiter?: number;
 }) {
-  const n = Math.ceil(Math.sqrt(cells.length)),
-    mid = (n - 1) / 2,
-    c = cells[selected - 1];
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const columns = Math.max(...cells.map((c) => c.col)) + 1,
+    rows = Math.max(...cells.map((c) => c.row)) + 1;
+  const values = cells.map((c) =>
+    layer === "Heat generation" ? c.heat_W : c.voltage,
+  );
+  const min = Math.min(...values),
+    span = Math.max(1e-9, Math.max(...values) - min);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const transform = new THREE.Object3D();
+    cells.forEach((c, i) => {
+      const hue =
+        layer === "Voltage"
+          ? 275 - (90 * (values[i] - min)) / span
+          : 275 + (110 * (values[i] - min)) / span;
+      const color =
+        layer === "SOH"
+          ? shade(c.soh)
+          : layer === "Anomaly"
+            ? anomalyColor[c.anomaly_status]
+            : layer === "Charging limit"
+              ? c.cell_id === limiter
+                ? "#f472b6"
+                : "#173d55"
+              : "hsl(" + (hue % 360) + ",74%,47%)";
+      transform.position.set(
+        c.col - (columns - 1) / 2,
+        c.cell_id === selected ? 0.36 : 0,
+        c.row - (rows - 1) / 2,
+      );
+      transform.updateMatrix();
+      mesh.setMatrixAt(i, transform.matrix);
+      mesh.setColorAt(i, new THREE.Color(color));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [cells, columns, rows, selected, layer, limiter, min, span, values]);
   return (
-    <>
-      <div className="h-96">
-        <Canvas camera={{ position: [n * 0.7, n * 1.25, n] }}>
-          <ambientLight intensity={1.4} />
-          <directionalLight position={[2, 8, 3]} intensity={2} />
-          {cells.map((x) => (
-            <mesh
-              key={x.cell_id}
-              position={[x.col - mid, x === c ? 0.5 : 0, x.row - mid]}
-              onClick={() => select?.(x.cell_id)}
-            >
-              <boxGeometry args={[0.85, 1.8, 0.85]} />
-              <meshStandardMaterial
-                color={x === c ? "#22d3ee" : shade(x.soh)}
-              />
-            </mesh>
-          ))}
-          <OrbitControls />
-        </Canvas>
-      </div>
-      {c && (
-        <p>
-          Raised cyan cell {selected} · {(100 * c.soh).toFixed(3)}% SOH
-        </p>
-      )}
-    </>
+    <instancedMesh
+      ref={ref}
+      key={cells.length}
+      args={[undefined, undefined, cells.length]}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.instanceId !== undefined) select?.(cells[e.instanceId].cell_id);
+      }}
+    >
+      <cylinderGeometry args={[0.38, 0.38, 1.7, 16]} />
+      <meshStandardMaterial metalness={0.25} roughness={0.52} />
+    </instancedMesh>
+  );
+}
+
+export function HealthScene({
+  cells,
+  selected,
+  select,
+  layer = "SOH",
+  limiter = selected,
+}: {
+  cells: LiveCell[];
+  selected: number;
+  select?: (id: number) => void;
+  layer?: Layer;
+  limiter?: number;
+}) {
+  const n = Math.ceil(Math.sqrt(cells.length));
+  return (
+    <div className="h-96">
+      <Canvas key={n} camera={{ position: [n * 0.65, n * 1.12, n] }}>
+        <ambientLight intensity={1.4} />
+        <directionalLight position={[2, 8, 3]} intensity={2} />
+        <InstancedPack
+          cells={cells}
+          selected={selected}
+          select={select}
+          layer={layer}
+          limiter={limiter}
+        />
+        <OrbitControls makeDefault />
+      </Canvas>
+    </div>
   );
 }

@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useLive, type State, type Decision } from "../live";
+import { liveApi, usePackData, type State, type Decision } from "../live";
 import { HealthScene } from "./BatteryTwin3D";
 import { Plot } from "./PredictiveHealth";
 
 export default function ChargingAdvisor() {
-  const d = useLive();
+  const { data: d, online } = usePackData();
   return (
     <main className="space-y-4">
       <h1 className="text-xl">Charging Advisor · software simulation only</h1>
@@ -13,7 +13,11 @@ export default function ChargingAdvisor() {
         including extrapolation below 0.5C.
       </p>
       {d ? (
-        <Advisor data={d} />
+        <Advisor
+          key={d.series + "x" + d.parallel + online}
+          data={d}
+          online={online}
+        />
       ) : (
         <div className="card">
           Waiting for live pack · charging controls unavailable offline
@@ -22,7 +26,7 @@ export default function ChargingAdvisor() {
     </main>
   );
 }
-function Advisor({ data: d }: { data: State }) {
+function Advisor({ data: d, online }: { data: State; online: boolean }) {
   const s = d.charging;
   const matched = {
     nominal_voltage: s.nominal_voltage,
@@ -37,7 +41,7 @@ function Advisor({ data: d }: { data: State }) {
   async function send(action: string) {
     fail("");
     try {
-      const r = await fetch("http://localhost:8000/api/charging/" + action, {
+      const r = await fetch(liveApi + "/api/charging/" + action, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: action === "stop" ? undefined : JSON.stringify(form),
@@ -56,7 +60,8 @@ function Advisor({ data: d }: { data: State }) {
         <section className="card space-y-4">
           <h2>
             {d.scenario} · SOC {(100 * d.capacity.soc).toFixed(1)}% ·{" "}
-            {s.active ? "Charging" : "Scenario mode"} · {s.applied.toFixed(3)} A
+            {!online && "DEMO DATA · "}
+            {s.active ? s.phase : "Scenario mode"} · {s.applied.toFixed(3)} A
             applied
           </h2>
           <div className="flex gap-3 text-cyan-300">
@@ -113,6 +118,7 @@ function Advisor({ data: d }: { data: State }) {
               <button
                 className="rounded px-4 py-2 bg-cyan-900 capitalize"
                 key={a}
+                disabled={!online}
                 onClick={() => send(a)}
               >
                 {a}
@@ -146,7 +152,11 @@ function Advisor({ data: d }: { data: State }) {
         </section>
         <section className="card">
           Limiting cell · {result?.factor ?? "evaluate a profile"}
-          <HealthScene cells={d.cells} selected={result?.limiting_cell ?? 0} />
+          <HealthScene
+            layer="Charging limit"
+            cells={d.cells}
+            selected={result?.limiting_cell ?? 0}
+          />
         </section>
       </div>
       <section className="card">
