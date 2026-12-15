@@ -250,3 +250,6 @@ import sys
 sys.path.insert(0, str(ROOT.resolve()))
 from .live import router
 app.include_router(router)
+
+from .scenario_runs import router as scenario_router
+app.include_router(scenario_router)
