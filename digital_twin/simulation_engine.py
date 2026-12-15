@@ -4,6 +4,7 @@ from collections import deque
 import threading
 import time
 
+from .anomaly import Detector, Fault
 from .capacity import Capacity
 from .capacity.forecast import forecasts
 from .charging import Status, Sample, evaluate
@@ -24,14 +25,22 @@ SECONDS_PER_TICK_SECOND = 3600 / CYCLE_SECONDS
 
 
 class SimulationEngine:
+    simulation_scale = SECONDS_PER_TICK_SECOND
+
     def __init__(
-        self, background=True, config=None, scenario=DEFAULT_SCENARIO, healthy=False
+        self,
+        background=True,
+        config=None,
+        scenario=DEFAULT_SCENARIO,
+        healthy=False,
+        detect=True,
     ):
         self.model = load_model()
         self.lock = threading.RLock()
         self.config = config or PackConfig()
         self.scenario_key = scenario
         self.healthy = healthy
+        self.detect = detect
         self.running = True
         self.speed = 1.0
         self._closed = threading.Event()
@@ -39,6 +48,10 @@ class SimulationEngine:
         if background:
             self._thread = threading.Thread(target=self._run, daemon=True)
             self._thread.start()
+
+    @property
+    def scenario_rate(self):
+        return SCENARIOS[self.scenario_key]["c_rate"]
 
     @property
     def ambient(self):
@@ -52,6 +65,7 @@ class SimulationEngine:
     @t_norm.setter
     def t_norm(self, value):
         self.pack.soc.fill(1 - value)
+        self.reference_soc = 1 - value
         self._refill = False
 
     def set_scenario(self, key):
@@ -95,6 +109,10 @@ class SimulationEngine:
             )
             self.profile = None
             self.predictions = {}
+            self.detector = Detector(config.size) if self.detect else None
+            self.faults = {}
+            self.active_faults = set()
+            self.reference_soc = config.initial_soc
             self.intervention_active = False
             self._last_risk = dict.fromkeys(self.history, "normal")
             self._refill = False
@@ -208,6 +226,9 @@ class SimulationEngine:
         if self._refill and not charging:
             # The scenario repeats after an idealized recharge between cycles.
             self.pack.soc.fill(1)
+            self.reference_soc = 1
+            if self.detector:
+                self.detector.previous = None
             self.pack.polarization.fill(0)
             self._refill = False
         self._prepare_physics()
@@ -254,6 +275,16 @@ class SimulationEngine:
                     self._refill = True
 
         self.sim_time += elapsed
+        self.reference_soc = float(
+            max(
+                0,
+                min(
+                    1,
+                    self.reference_soc
+                    - current * dt / (3600 * 3 * self.config.parallel),
+                ),
+            )
+        )
         self.pack.step(current if step else 0, dt, self.ambient)
         records = {}
         for i in range(self.config.size):
@@ -312,12 +343,45 @@ class SimulationEngine:
         )
         self.cells = records
         self._rank_anomalies()
+        if self.detector:
+            self.detector.update(self)
 
     def _prepare_physics(self):
         self.pack.capacity[:] = self.age.q0 * self.age.soh
         self.pack.resistance_multiplier[:] = (2 - self.age.soh) * (1 + self.degradation)
         self.pack.cooling_multiplier[:] = 1
         self.pack.external_heat[:] = 0
+        for key, fault in self.faults.items():
+            if fault.onset_s <= self.sim_time * self.simulation_scale:
+                fault.apply(self.pack)
+                if key not in self.active_faults:
+                    self.active_faults.add(key)
+                    self._log_event(f"Fault active · cell {fault.cell_id}", fault.kind)
+
+    def inject_fault(self, fault: Fault):
+        with self.lock:
+            if fault.cell_id not in self.cells:
+                raise ValueError("Cell is outside the current pack")
+            key = (fault.cell_id, fault.kind)
+            self.active_faults.discard(key)
+            self.faults[key] = fault
+            self._log_event(f"Fault scheduled · cell {fault.cell_id}", fault.kind)
+
+    def clear_faults(self, cell_id=None):
+        with self.lock:
+            for key in list(self.faults):
+                if cell_id is None or key[0] == cell_id:
+                    del self.faults[key]
+                    self.active_faults.discard(key)
+            self._log_event(
+                "Faults cleared", f"Cell {cell_id}" if cell_id else "All cells"
+            )
+
+    def fault_truth(self):
+        return [
+            fault.model_dump() | {"active": key in self.active_faults}
+            for key, fault in self.faults.items()
+        ]
 
     def _rank_anomalies(self):
         """Phase I baseline. Rank by positive PINN temperature deviation."""
@@ -333,6 +397,8 @@ class SimulationEngine:
         with self.lock:
             scenario = SCENARIOS[self.scenario_key]
             return dict(
+                anomaly=self.detector.rows if self.detector else [],
+                faults=self.fault_truth(),
                 series=self.config.series,
                 parallel=self.config.parallel,
                 scenario=self.scenario_key,

@@ -1,5 +1,18 @@
 import { useEffect, useState } from "react";
+export const liveApi = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+export type Finding = {cell_id:number,status:"Healthy"|"Warning"|"Abnormal",score:number,reasons:string[]};
+export type Fault = {cell_id:number,kind:string,onset_s:number,severity:number,seed:number,active:boolean};
+export const anomalyColor = {Healthy:"#166245",Warning:"#935d20",Abnormal:"#a22740"};
 export type LiveCell = {
+  current_A:number;
+  soc:number;
+  ecm_T_C:number;
+  heat_W:number;
+  resistance:number;
+  capacity_ah:number;
+  sigma_r_MPa:number;
+  sigma_t_MPa:number;
+  anomaly_status:Finding["status"];
   cell_id: number;
   row: number;
   col: number;
@@ -18,6 +31,8 @@ export type Decision = {
   factor: string;
 };
 export type State = {
+  anomaly:Finding[];
+  faults:Fault[];
   charging: {
     history: { time: number; requested: number; permitted: number; applied: number }[];
     active: boolean;
@@ -54,7 +69,7 @@ export function useLive() {
       ws: WebSocket,
       timer: number;
     function open() {
-      ws = new WebSocket("ws://localhost:8000/ws/pack");
+      ws = new WebSocket(liveApi.replace(/^http/, "ws") + "/ws/pack");
       ws.onmessage = (e) => set(JSON.parse(e.data));
       ws.onclose = () => {
         if (active) {

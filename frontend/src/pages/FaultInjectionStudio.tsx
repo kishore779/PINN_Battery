@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Play, Pause, RotateCcw, Plus, Trash2 } from "lucide-react";
 import type { AppState } from "../App";
 import { FAULT_MECHANISMS, type FaultMechanism, type WhatIfFault } from "../types";
+import {liveApi,useLive,type State} from "../live";
 import CellGrid from "../components/CellGrid";
 
 interface Props {
@@ -16,7 +17,43 @@ interface Props {
   setSimulationSpeed: (speed: number) => void;
 }
 
-export default function FaultInjectionStudio({
+export default function FaultInjectionStudio(props:Props) {
+  const data=useLive();
+  return data?<LiveFaultStudio data={data} selected={props.state.selectedCell}/>:<><p className="text-amber-300">DEMO DATA · replay overlays</p><ReplayStudio {...props}/></>;
+}
+
+function LiveFaultStudio({data,selected}:{data:State,selected:number}) {
+  const [cell,setCell]=useState(Math.min(data.cells.length,selected));
+  const [kind,setKind]=useState("resistance");
+  const [delay,setDelay]=useState(0);
+  const [severity,setSeverity]=useState(.8);
+  const [seed,setSeed]=useState(42);
+  const [error,setError]=useState("");
+  async function send(action:string) {
+    setError("");
+    try {
+      const response=await fetch(liveApi+"/api/faults/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(action==="inject"?{cell_id:cell,kind,severity,seed,onset_s:data.sim_time*200+delay}:{})});
+      if(!response.ok)throw Error("Check the fault parameters and target cell.");
+    }catch(e){setError(String(e))}
+  }
+  return <main className="card space-y-4">
+   <h1 className="text-xl">Fault Injection Studio</h1><p>Simulated faults alter the live pack’s electrical or thermal model.</p>
+   <div className="grid md:grid-cols-2 gap-3">
+    <label>Target cell <input className="bg-slate-800" type="number" min={1} max={data.cells.length} value={cell} onChange={e=>setCell(Number(e.target.value))}/></label>
+    <label>Fault mechanism <select className="bg-slate-800" value={kind} onChange={e=>setKind(e.target.value)}>
+      {Object.entries({resistance:"Increased resistance",cooling:"Cooling failure",capacity:"Capacity loss",overheat:"Local overheating"}).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+    </select></label>
+    <label>Onset delay (simulated s) <input className="bg-slate-800" type="number" min={0} value={delay} onChange={e=>setDelay(Number(e.target.value))}/></label>
+    <label>Severity <input className="bg-slate-800" type="number" min={.01} max={1} step={.01} value={severity} onChange={e=>setSeverity(Number(e.target.value))}/></label>
+    <label>Seed <input className="bg-slate-800" type="number" min={0} value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label>
+   </div><button className="bg-cyan-900 rounded px-4 py-2" onClick={()=>send("inject")}>Schedule fault</button> <button onClick={()=>send("clear")}>Clear faults</button>
+   {error&&<p role="alert">{error}</p>}
+   <ul>{data.faults.map(f=><li key={f.cell_id+f.kind}>Cell {f.cell_id} · {f.kind} · {f.active?"Active":"Scheduled"} at {f.onset_s.toFixed(1)} s</li>)}</ul>
+  </main>;
+}
+
+function ReplayStudio({
   state, setSelectedCell, addWhatIfFault, removeWhatIfFault,
   startSimulation, pauseSimulation, resetSimulation, setSimulationSpeed,
 }: Props) {

@@ -51,6 +51,7 @@ def limits(c, soc, s6=False, step_hours=0, capacity_ah=1, parallel=PARALLEL):
     risk = {"normal": 1, "watch": 0.85, "warning": 0.5, "critical": 0}[c["risk"]]
     cap = 3 * parallel
     return dict(
+        detector=cap * (0.08 if c.get("anomaly_status") == "Abnormal" else 1),
         health=min(cap, c["q0_ah"] * h * parallel),
         temperature=(
             cap * scale(c["T_C"], T["T_watch_C"], T["T_critical_C"])
