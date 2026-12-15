@@ -27,6 +27,10 @@ class Cell(BaseModel):
     risk: str
     eff_c_rate: float
     voltage: float
+    current_A: float
+    soc: float
+    ecm_T_C: float
+    heat_W: float
     q0_ah: float
     capacity_ah: float
     soh: float
@@ -129,6 +133,7 @@ def capacity() -> Summary:
 
 
 @router.get("/api/capacity/cells")
+@router.get("/api/pack/cells")
 def cells() -> list[Cell]:
     return snapshot().cells
 
