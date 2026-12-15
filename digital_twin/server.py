@@ -8,13 +8,14 @@ time whether or not a browser is polling it.
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
-from simulation_engine import get_engine
-from pack_config import SCENARIOS
+from digital_twin.simulation_engine import get_engine
+from digital_twin.pack_config import SCENARIOS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(HERE, "static")

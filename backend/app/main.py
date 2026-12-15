@@ -15,7 +15,7 @@ app = FastAPI(title="PINN Digital Twin API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://localhost:4173"],
-    allow_methods=["GET"],
+    allow_methods=["GET","POST"],
     allow_headers=["*"],
 )
 
@@ -245,3 +245,8 @@ MODEL_REGISTRY: list[ModelEntry] = [
 @app.get("/api/models")
 def model_registry():
     return [m.model_dump() for m in MODEL_REGISTRY]
+
+import sys
+sys.path.insert(0, str(ROOT.resolve()))
+from .live import router
+app.include_router(router)
