@@ -7,6 +7,7 @@ pack's risk rules, and appends to rolling history buffers. The web server only
 ever reads this engine's current snapshot -- it never blocks the simulation.
 """
 
+from .charging import Status, evaluate
 from .capacity import Capacity
 from .capacity.forecast import forecasts
 from .pack_config import RISK_THRESHOLDS
@@ -63,6 +64,8 @@ class SimulationEngine:
         self._log_event(
             "Simulation started", f"Scenario {DEFAULT_SCENARIO} loaded, pack idle."
         )
+        self.charge = Status()
+        self.profile = None
         self.age = Capacity(self.params)
         self.predictions = {}
         self._tick(0)
@@ -96,6 +99,8 @@ class SimulationEngine:
             self.events.clear()
             self.t_norm = 0
             self._last_risk = dict.fromkeys(self.history, "normal")
+            self.charge = Status()
+            self.profile = None
             self.age = Capacity(self.params)
             self.predictions = {}
             self._tick(0)
@@ -119,21 +124,71 @@ class SimulationEngine:
                 if self.running:
                     self._tick()
 
+    def assess(self, profile, action):
+        with self.lock:
+            result = evaluate(
+                profile,
+                self.cells.values(),
+                self.capacity["soc"],
+                SCENARIOS[self.scenario_key]["intervention"],
+            )
+            old = self.charge.last
+            if (
+                action != "step"
+                or not old
+                or (old.decision, old.factor, old.limiting_cell)
+                != (result.decision, result.factor, result.limiting_cell)
+            ):
+                self._log_event(
+                    action + " " + result.decision, " ".join(result.reasons)
+                )
+            if action != "evaluate":
+                self.charge.last = result
+                self.charge.active = result.permitted > 0
+                self.profile = profile if self.charge.active else None
+                if action == "start" or not self.charge.active:
+                    self.charge.applied = 0
+                if action == "start" and self.charge.active:
+                    self.running = True
+            return result
+
+    def stop_charge(self):
+        with self.lock:
+            self.profile = None
+            self.charge.active = False
+            self.charge.applied = 0
+            self._log_event("Charging stopped", "Resuming scenario")
+            return self.charge.model_copy()
+
     def _tick(self, step=TICK_SECONDS):
         scen = SCENARIOS[self.scenario_key]
         dt = step * self.speed
         self.sim_time += dt
 
         prev_t_norm = self.t_norm
-        self.t_norm = (self.t_norm + dt / CYCLE_SECONDS) % 1.0
-        wrapped = self.t_norm < prev_t_norm
+        charging = self.charge.active
+        if charging:
+            result = self.assess(self.profile, "step")
+            self.charge.applied = result.permitted
+            self.t_norm = max(
+                0,
+                self.t_norm
+                - result.permitted
+                * dt
+                / (self.capacity["capacity_ah"] * CYCLE_SECONDS),
+            )
+        else:
+            self.t_norm = (self.t_norm + dt / CYCLE_SECONDS) % 1
+        wrapped = not charging and self.t_norm < prev_t_norm
         if wrapped:
             self.cycle_count += 1
             self._apply_degradation(scen)
             self.age.finish(self.cycle_count)
             self.predictions = forecasts(self.age.rows)
 
-        base_c_rate = scen["c_rate"]
+        base_c_rate = (
+            self.charge.applied / (3 * PARALLEL) if charging else scen["c_rate"]
+        )
         base_T_amb = scen["T_amb_C"]
 
         worst_level_idx = 0
@@ -149,9 +204,14 @@ class SimulationEngine:
                 )
                 eff_T_amb = base_T_amb + DEGRADATION_TO_EFFECTIVE_T_AMB_GAIN_C * deg
 
-                if scen["intervention"] and self._last_risk[cid] in (
-                    "warning",
-                    "critical",
+                if (
+                    not charging
+                    and scen["intervention"]
+                    and self._last_risk[cid]
+                    in (
+                        "warning",
+                        "critical",
+                    )
                 ):
                     eff_c_rate *= 1.0 - INTERVENTION_CURRENT_DERATE
                     if cid == DEGRADED_CELL_ID:
@@ -197,7 +257,9 @@ class SimulationEngine:
             )
 
         self.capacity = self.age.update(
-            list(snapshot.values()), 1 - self.t_norm, -3 * PARALLEL * base_c_rate
+            list(snapshot.values()),
+            1 - self.t_norm,
+            self.charge.applied if charging else -3 * PARALLEL * base_c_rate,
         )
         self.capacity.update(
             cycle_count=self.cycle_count, watch_C=RISK_THRESHOLDS["T_watch_C"]
@@ -235,8 +297,9 @@ class SimulationEngine:
             scen = SCENARIOS[self.scenario_key]
             return dict(
                 series=SERIES,
+                charging=self.charge.model_dump(),
                 capacity=self.capacity,
-                cell_history_soh=[row[:,0].tolist() for row in self.age.rows],
+                cell_history_soh=[row[:, 0].tolist() for row in self.age.rows],
                 forecasts=self.predictions,
                 parallel=PARALLEL,
                 events=self.event_log(),

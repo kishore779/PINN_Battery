@@ -1,3 +1,4 @@
+from digital_twin.charging import Profile, Decision, Status
 import asyncio
 from typing import Literal
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -57,8 +58,9 @@ class Rank(BaseModel):
 
 
 class State(BaseModel):
+    charging: Status
     capacity: Summary
-    cell_history_soh:list[list[float]]
+    cell_history_soh: list[list[float]]
     forecasts: dict[str, list[list[float]]]
     series: int
     parallel: int
@@ -167,3 +169,23 @@ def forecast(
                 for t, row in zip(e.age.trend, e.age.rows)
             ],
         )
+
+
+@router.post("/api/charging/evaluate")
+def check(profile: Profile) -> Decision:
+    return get_engine().assess(profile, "evaluate")
+
+
+@router.post("/api/charging/start")
+def start(profile: Profile) -> Decision:
+    return get_engine().assess(profile, "start")
+
+
+@router.post("/api/charging/stop")
+def stop() -> Status:
+    return get_engine().stop_charge()
+
+
+@router.get("/api/charging/status")
+def status() -> Status:
+    return snapshot().charging
