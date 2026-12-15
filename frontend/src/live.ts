@@ -1,0 +1,18 @@
+import {useEffect,useState} from 'react'
+export type LiveCell={cell_id:number, row:number,col:number,soh:number,voltage:number,T_C:number,risk:string,band:string}
+type State={series:number,parallel:number,scenario:string,sim_time:number,cells:LiveCell[],cell_history_soh:number[][],forecasts:Record<string,number[][]>,capacity:{cycle_count:number,original_ah:number,capacity_ah:number,energy_wh:number,mean_soh:number,std_soh:number,spread:number,soc:number,watch_C:number,trend:{cycle:number,soh:number}[]}}
+export function useLive(){
+ const [data,set]=useState<State>()
+ useEffect(()=>{
+ let active=true,ws:WebSocket,timer:number
+ function open(){
+ ws=new WebSocket('ws://localhost:8000/ws/pack')
+ ws.onmessage=e=>set(JSON.parse(e.data))
+ ws.onclose=()=>{if(active){set(undefined);timer=window.setTimeout(open,3000)}}
+ }
+ open()
+ return ()=>{active=false;clearTimeout(timer);ws.close()}
+ },[])
+ return data
+}
+export const shade=(h:number)=>'hsl('+Math.max(0,Math.min(155,(h-.8)*775))+',65%,37%)'

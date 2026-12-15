@@ -236,6 +236,7 @@ class SimulationEngine:
             return dict(
                 series=SERIES,
                 capacity=self.capacity,
+                cell_history_soh=[row[:,0].tolist() for row in self.age.rows],
                 forecasts=self.predictions,
                 parallel=PARALLEL,
                 events=self.event_log(),

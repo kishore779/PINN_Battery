@@ -1,3 +1,4 @@
+import {shade,useLive,type LiveCell} from "../live"
 import { useRef, useState, Suspense, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html, Text } from "@react-three/drei";
@@ -223,6 +224,7 @@ const LEGEND = [
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function BatteryTwin3D({ state, setSelectedCell, setSelectedScenario }: Props) {
+  const [health,toggle]=useState(false); const live=useLive()
   const { pack, faultCells, declaredFaultCells, activeFaultCells, selectedCell, scenarioInstances, selectedScenario, currentInstance } = state;
   const cells = pack?.cells ?? [];
 
@@ -231,6 +233,7 @@ export default function BatteryTwin3D({ state, setSelectedCell, setSelectedScena
 
   const selectedCellData = cells.find(c => c.cell_id === selectedCell);
   const tempC = selectedCellData ? (selectedCellData.cell_temperature_K - 273.15).toFixed(1) : "—";
+  if(health) return <div className="card"><button onClick={()=>toggle(false)}>← Replay risk layer</button> · Simulated SOH · green 100% to red ≤80%{live?<HealthScene cells={live.cells} selected={selectedCell} select={setSelectedCell}/>:<p>Live engine offline</p>}</div>
 
   return (
     <div className="space-y-4">
@@ -240,6 +243,7 @@ export default function BatteryTwin3D({ state, setSelectedCell, setSelectedScena
           <p className="text-sm text-slate-500">100-cell pack · PyBaMM DFN simulation data · interactive 3D</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <button className="text-cyan-300" onClick={()=>toggle(true)}>Live SOH layer</button>
           {/* Scenario instance selector */}
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">Instance:</span>
@@ -414,4 +418,14 @@ export default function BatteryTwin3D({ state, setSelectedCell, setSelectedScena
       )}
     </div>
   );
+}
+
+export function HealthScene({cells,selected,select}:{cells:LiveCell[],selected:number,select?:(id:number)=>void}){
+ const n=Math.ceil(Math.sqrt(cells.length)),mid=(n-1)/2,c=cells[selected-1]
+ return <><div className="h-96"><Canvas camera={{position:[n*.7,n*1.25,n]}}>
+ <ambientLight intensity={1.4}/><directionalLight position={[2,8,3]} intensity={2}/>
+ {cells.map(x=><mesh key={x.cell_id} position={[x.col-mid,x===c?.5:0,x.row-mid]} onClick={()=>select?.(x.cell_id)}>
+ <boxGeometry args={[.85,1.8,.85]}/><meshStandardMaterial color={x===c?'#22d3ee':shade(x.soh)}/>
+ </mesh>)}
+ <OrbitControls/></Canvas></div>{c&&<p>Raised cyan cell {selected} · {(100*c.soh).toFixed(3)}% SOH</p>}</>
 }

@@ -58,6 +58,7 @@ class Rank(BaseModel):
 
 class State(BaseModel):
     capacity: Summary
+    cell_history_soh:list[list[float]]
     forecasts: dict[str, list[list[float]]]
     series: int
     parallel: int

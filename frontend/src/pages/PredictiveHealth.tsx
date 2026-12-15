@@ -1,89 +1,36 @@
-import type { AppState } from "../App";
+import {Legend,LineChart,Line,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts'
+import type {AppState} from '../App'
+import {shade,useLive} from '../live'
 
-interface Props { state: AppState; setSelectedCell: (id: number) => void; setSelectedScenario: (id: string) => void; }
-
-export default function PredictiveHealth({ state }: Props) {
-  const { pack, selectedCell, selectedScenario, whatIfFaults, simulation, simulationEvents } = state;
-  const cell = pack?.cells.find(c => c.cell_id === selectedCell);
-  const fault = whatIfFaults.find(f => f.cellId === selectedCell);
-  const isActive = !!fault && simulation.timeS >= fault.startTimeS && simulation.timeS <= fault.startTimeS + fault.durationS;
-  const temperature = cell && isActive ? cell.what_if_temperature_K ?? cell.cell_temperature_K : cell?.cell_temperature_K;
-  const voltage = cell && isActive ? cell.what_if_voltage_V ?? cell.cell_voltage_V : cell?.cell_voltage_V;
-  const resistance = cell && isActive ? cell.what_if_resistance_ohm ?? cell.dc_pulse_resistance_proxy_ohm : cell?.dc_pulse_resistance_proxy_ohm;
-  const risk = isActive ? cell?.what_if_risk ?? "watch" : "normal";
-
-  return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">Predictive Health</h1>
-        <p className="text-sm text-slate-500">Current health monitoring for {selectedScenario || "the selected scenario"}</p>
-      </div>
-      {cell ? (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="card border-cyan-400/40 bg-cyan-400/5">
-            <div className="metric-label text-cyan-400">Cell {selectedCell} — Current SOH</div>
-            <div className="text-3xl font-bold text-cyan-300 font-mono">
-              {(cell.capacity_retention_soh * 100).toFixed(3)}%
-            </div>
-            <div className="source-tag mt-2">Saved Research Data · cell_timeseries.csv</div>
-          </div>
-          <div className="card">
-            <div className="metric-label">Temperature</div>
-            <div className="metric-value">{temperature === undefined ? "—" : (temperature - 273.15).toFixed(2)}<span className="metric-unit">°C</span></div>
-            <div className="text-[10px] text-slate-500 mt-1">{isActive ? "INTERACTIVE WHAT-IF" : "SAVED RESEARCH DATA"}</div>
-          </div>
-          <div className="card">
-            <div className="metric-label">Voltage</div>
-            <div className="metric-value">{voltage?.toFixed(4) ?? "—"}<span className="metric-unit">V</span></div>
-          </div>
-          <div className="card">
-            <div className="metric-label">Resistance proxy</div>
-            <div className="metric-value">{resistance === undefined ? "—" : (resistance * 1000).toFixed(2)}<span className="metric-unit">mΩ</span></div>
-          </div>
-          <div className={`card border-${risk === "normal" ? "green" : "warning"}-500/40`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="metric-label">Interactive Health Impact</div>
-                <div className="text-sm text-slate-300 mt-1">{isActive ? `Cell ${selectedCell} · ${fault?.mechanism}` : "No active injected fault"}</div>
-              </div>
-              <span className={`badge-${risk}`}>{risk.toUpperCase()}</span>
-            </div>
-            <p className="text-xs text-slate-500 mt-2">Deterministic demonstration state at t={simulation.timeS.toFixed(1)}s; not a future-SOH prediction.</p>
-          </div>
-          {simulationEvents.length > 0 && (
-            <div className="card-sm">
-              <div className="text-xs font-bold text-slate-400 mb-2">Simulation events</div>
-              {simulationEvents.slice(-6).reverse().map(event => <div key={event.id} className="text-xs text-slate-500">t={event.timeS.toFixed(1)}s · Cell {event.cellId ?? "—"} · {event.description}</div>)}
-            </div>
-          )}
-        </div>
-      ) : <div className="card text-sm text-slate-500">Select a cell to inspect current health.</div>}
-
-      <div className="card border-warning-500/40 bg-warning-500/5">
-        <div className="text-sm font-bold text-warning-400 mb-1">Future-SOH inference is not enabled</div>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          B1 and B3 are retained as research model architectures, but their saved input contract has not been verified.
-          This page therefore shows only saved current-health measurements and does not invent future predictions.
-        </p>
-      </div>
-
-      <div className="card">
-        <h2 className="text-sm font-bold text-slate-200 mb-3">Research Model Architecture</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {[
-            ["B1 — Data-only future-SOH model", "Research baseline using signal features to estimate future capacity."],
-            ["B3 — Physics-informed future-SOH model", "Research variant adding a physics-consistency objective."],
-          ].map(([name, description]) => (
-            <div key={name} className="card-sm">
-              <div className="text-sm font-medium text-slate-200">{name}</div>
-              <p className="text-xs text-slate-500 mt-1">{description}</p>
-              <span className="inline-block mt-2 text-xs text-slate-400 border border-slate-600 rounded px-2 py-0.5">
-                Research Model — Not Enabled
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+export function Plot({data,axis,lines}:{data:object[],axis:string,lines:string[]}){
+return <ResponsiveContainer width="100%" height={225}><LineChart data={data}>
+<XAxis dataKey={axis}/><YAxis domain={['auto','auto']} width={75} tickFormatter={n=>Number(n).toFixed(3)}/>
+<Tooltip contentStyle={{background:'#101827'}}/><Legend/>
+{lines.map((key,i)=><Line key={key} dataKey={key} stroke={['#34d399','#60a5fa','#fb923c','#c084fc','#f472b6'][i]} dot={false} isAnimationActive={false}/>)}
+</LineChart></ResponsiveContainer>
 }
+const pct=(x:number)=>(100*x).toFixed(3)+'%'
+export default function PredictiveHealth({state,setSelectedCell}:{state:AppState,setSelectedCell:(id:number)=>void}){
+const d=useLive()
+if(!d)return <div className="card">Live engine unavailable · replay SOH
+<div className="grid grid-cols-10 gap-1">{state.pack?.cells.map(c=><button key={c.cell_id} onClick={()=>setSelectedCell(c.cell_id)} style={{background:shade(c.capacity_retention_soh)}}>{c.cell_id} · {pct(c.capacity_retention_soh)}</button>)}</div>Forecasts require a live connection.</div>
+const p=d.capacity,c=d.cells[state.selectedCell-1]??d.cells[0],i=c.cell_id-1
+const volts=d.cells.map(x=>x.voltage),temps=d.cells.map(x=>x.T_C)
+const history=p.trend.map(({cycle},j)=>({cycle,history:d.cell_history_soh[j][i]}))
+const future=d.forecasts.gru?.[i]?.map((_,j)=>({cycle:p.cycle_count+j+1,...Object.fromEntries(Object.entries(d.forecasts).map(([k,v])=>[k,v[i][j]]))}))??[]
+const alerts=d.cells.filter(x=>x.risk!=='normal'||x.band!=='Good')
+return <main className="space-y-4">
+<h1 className="text-xl">Virtual BMS · {d.scenario} · {d.series}S{d.parallel}P · simulated</h1>
+<div className="grid md:grid-cols-3 gap-3">{[
+['SOC proxy',pct(p.soc)],['Mean SOH',pct(p.mean_soh)],['Cycles',p.cycle_count],['Usable / original',p.capacity_ah.toFixed(3)+' / '+p.original_ah.toFixed(3)+' Ah · '+p.energy_wh.toFixed(1)+' Wh'],['SOH σ / range',pct(p.std_soh)+' / '+pct(p.spread)],['PINN temperature · target below '+p.watch_C+' °C',Math.min(...temps)+' – '+Math.max(...temps)+' °C']
+].map(([label,value])=><div className="card" key={label}><small>{label}</small><div className="text-lg text-cyan-300">{value}</div></div>)}</div>
+<div className="grid xl:grid-cols-2 gap-4">
+<section className="card">Cell SOH · select a cell
+<div className="grid gap-1 my-3" style={{gridTemplateColumns:'repeat('+Math.ceil(Math.sqrt(d.cells.length))+',1fr)'}}>{d.cells.map(x=><button key={x.cell_id} className="rounded py-2 text-xs" onClick={()=>setSelectedCell(x.cell_id)} style={{background:shade(x.soh),outline:x===c?'2px solid white':''}} title={pct(x.soh)+' · '+x.voltage.toFixed(3)+' V'}>{x.cell_id}<br/>{(x.soh*100).toFixed(1)}%</button>)}</div>
+<span className="bg-amber-950 text-amber-200 p-1">{alerts.length} flagged</span> · Cell {c.cell_id} · {c.band} · {c.risk} · {c.T_C} °C</section>
+<section className="card">Cell voltage proxy (V) · Δ {((Math.max(...volts)-Math.min(...volts))*1000).toFixed(1)} mV
+<Plot data={d.cells} axis="cell_id" lines={['voltage']}/>
+Mean SOH by cycle (fraction)<Plot data={p.trend} axis="cycle" lines={['soh']}/></section></div>
+<section className="card">Cell {c.cell_id} · SOH by cycle (fraction) · synthetic forecast
+{future.length?<Plot data={[...history,...future]} axis="cycle" lines={['history','lstm','gru','linear','persistence']}/>:<p>Collecting cycles ({p.cycle_count}/8)</p>}</section>
+</main>}
