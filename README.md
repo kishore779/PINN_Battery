@@ -1,5 +1,7 @@
 # PINN Battery Twin
 
+**Latest code:** [phase2-part2](https://github.com/kishore779/PINN_Battery/tree/phase2-part2). The setup, architecture, and endpoints below describe that branch.
+
 A software-only electric two-wheeler battery pack simulation. The live twin combines a 1RC electrical model, a coupled cell thermal model and a trained discharge PINN. It estimates capacity and SOH, detects anomalies against healthy reference runs, and limits simulated charging current. No hardware is connected.
 
 ## Setup and run
@@ -7,6 +9,8 @@ A software-only electric two-wheeler battery pack simulation. The live twin comb
 From the repository root, use Python 3.11+ and Node.js 22.12+.
 
 ```bash
+git clone --branch phase2-part2 https://github.com/kishore779/PINN_Battery.git
+cd PINN_Battery
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -74,3 +78,4 @@ flowchart LR
 | `archive/` | Phase I notebooks, checkpoints and associated metadata |
 
 Run `python -m pytest -q` for tests and `python -m scripts.run_validation` for the PyBaMM and policy comparisons. See [START](START.md), [validation](docs/PHASE2_VALIDATION.md) and the [demo walkthrough](docs/DEMO_SCRIPT.md).
+Run `python -m pytest -q` for tests and `python -m scripts.run_validation` for the PyBaMM and policy comparisons. See [START](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/START.md), [validation](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/docs/PHASE2_VALIDATION.md) and the [demo walkthrough](https://github.com/kishore779/PINN_Battery/blob/phase2-part2/docs/DEMO_SCRIPT.md).
