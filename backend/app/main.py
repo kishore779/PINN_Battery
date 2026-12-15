@@ -1,4 +1,4 @@
-"""FastAPI backend — read-only data services for PINN Digital Twin dashboard."""
+"""FastAPI replay services and live battery simulation."""
 from __future__ import annotations
 import json
 import math

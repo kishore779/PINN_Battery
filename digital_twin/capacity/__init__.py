@@ -45,19 +45,26 @@ class Capacity:
         self.r = self.r.copy()
         self.r[DEGRADED_CELL_ID - 1] *= 1.5
         self.soh = np.ones(len(params))
-        self.samples = []
+        self.count = 0
+        self.total = np.zeros((len(params), 2))
+        self.peak = np.zeros(len(params))
         self.rows = []
         self.trend = []
 
     def finish(self, cycle):
-        row = advance(self.soh, *aggregate(self.samples), self.r)
-        self.samples.clear()
+        row = advance(self.soh, *(self.total / self.count).T, self.peak, self.r)
+        self.count = 0
+        self.total.fill(0)
+        self.peak.fill(0)
         self.soh = row[:, 0]
         self.rows = (self.rows + [row])[-120:]
         self.trend = (self.trend + [dict(cycle=cycle, soh=self.soh.mean())])[-120:]
 
     def update(self, cells, soc, current):
-        self.samples.append(exposure(cells))
+        sample = exposure(cells)
+        self.count += 1
+        self.total += sample[:, :2]
+        self.peak = np.maximum(self.peak, sample[:, 2])
         q = self.q0 * self.soh
         for i, c in enumerate(cells):
             h = self.soh[i]
