@@ -105,6 +105,10 @@ class State(BaseModel):
     scenario_description: str
     intervention_active: bool
     sim_time: float
+    simulation_seconds: float
+    seed: int
+    ambient_C: float
+    cooling: float
     cycle_count: int
     t_norm: float
     running: bool

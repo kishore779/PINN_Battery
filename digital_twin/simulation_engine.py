@@ -125,6 +125,10 @@ class SimulationEngine:
             dict(
                 t=f"{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}",
                 sim_time=round(self.sim_time, 3),
+                simulation_seconds=self.sim_time * self.simulation_scale,
+                seed=self.config.seed,
+                ambient_C=self.ambient,
+                cooling=self.config.cooling,
                 title=title,
                 detail=detail,
             )
@@ -405,6 +409,10 @@ class SimulationEngine:
                 scenario_name=scenario["name"],
                 scenario_description=scenario["description"],
                 sim_time=round(self.sim_time, 3),
+                simulation_seconds=self.sim_time * self.simulation_scale,
+                seed=self.config.seed,
+                ambient_C=self.ambient,
+                cooling=self.config.cooling,
                 running=self.running,
                 speed=self.speed,
                 cycle_count=self.cycle_count,

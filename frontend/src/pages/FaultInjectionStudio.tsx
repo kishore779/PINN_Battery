@@ -33,7 +33,7 @@ function LiveFaultStudio({data,selected}:{data:State,selected:number}) {
     setError("");
     try {
       const response=await fetch(liveApi+"/api/faults/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(action==="inject"?{cell_id:cell,kind,severity,seed,onset_s:data.sim_time*200+delay}:{})});
+        body:JSON.stringify(action==="inject"?{cell_id:cell,kind,severity,seed,onset_s:data.simulation_seconds+delay}:{})});
       if(!response.ok)throw Error("Check the fault parameters and target cell.");
     }catch(e){setError(String(e))}
   }

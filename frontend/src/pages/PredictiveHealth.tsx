@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { AppState } from "../App";
-import { shade, useLive } from "../live";
+import { shade, usePackData } from "../live";
 
 export function Plot({
   data,
@@ -51,11 +51,11 @@ export default function PredictiveHealth({
   state: AppState;
   setSelectedCell: (id: number) => void;
 }) {
-  const d = useLive();
+  const { data: d, online } = usePackData();
   if (!d)
     return (
       <div className="card">
-        Live engine unavailable · replay SOH
+        DEMO DATA · Phase I replay SOH
         <div className="grid grid-cols-10 gap-1">
           {state.pack?.cells.map((c) => (
             <button
@@ -74,7 +74,7 @@ export default function PredictiveHealth({
     c = d.cells[state.selectedCell - 1] ?? d.cells[0],
     i = c.cell_id - 1;
   const volts = d.cells.map((x) => x.voltage),
-    temps = d.cells.map((x) => x.T_C);
+    temps = d.cells.map((x) => x.ecm_T_C);
   const history = p.trend.map(({ cycle }, j) => ({
     cycle,
     history: d.cell_history_soh[j][i],
@@ -87,18 +87,29 @@ export default function PredictiveHealth({
       ),
     })) ?? [];
   const alerts = d.cells.filter(
-    (x) => x.risk !== "normal" || x.band !== "Good",
+    (x) =>
+      x.risk !== "normal" ||
+      x.band !== "Good" ||
+      x.anomaly_status !== "Healthy",
   );
   return (
     <main className="space-y-4">
       <h1 className="text-xl">
-        Virtual BMS · {d.scenario} · {d.series}S{d.parallel}P · simulated
+        Virtual BMS · {!online && "DEMO DATA · "}
+        {d.scenario} · {d.series}S{d.parallel}P · simulated
       </h1>
       <div className="grid md:grid-cols-3 gap-3">
         {[
           ["SOC proxy", pct(p.soc)],
           ["Mean SOH", pct(p.mean_soh)],
           ["Cycles", p.cycle_count],
+          [
+            "Pack current · positive is discharge",
+            d.cells
+              .slice(0, d.parallel)
+              .reduce((a, c) => a + c.current_A, 0)
+              .toFixed(3) + " A",
+          ],
           [
             "Usable / original",
             p.capacity_ah.toFixed(3) +
@@ -110,8 +121,11 @@ export default function PredictiveHealth({
           ],
           ["SOH σ / range", pct(p.std_soh) + " / " + pct(p.spread)],
           [
-            "PINN temperature · target below " + p.watch_C + " °C",
-            Math.min(...temps) + " – " + Math.max(...temps) + " °C",
+            "ECM temperature · watch threshold " + p.watch_C + " °C",
+            Math.min(...temps).toFixed(2) +
+              " – " +
+              Math.max(...temps).toFixed(2) +
+              " °C",
           ],
         ].map(([label, value]) => (
           <div className="card" key={label}>
@@ -150,14 +164,56 @@ export default function PredictiveHealth({
           <span className="bg-amber-950 text-amber-200 p-1">
             {alerts.length} flagged
           </span>{" "}
-          · Cell {c.cell_id} · {c.band} · {c.risk} · {c.T_C} °C
+          · Cell {c.cell_id} · {c.band} · {c.risk} · {c.ecm_T_C.toFixed(2)} °C ·{" "}
+          {c.anomaly_status}
         </section>
         <section className="card">
-          Cell voltage proxy (V) · Δ{" "}
+          ECM terminal voltage (V) · Δ{" "}
           {((Math.max(...volts) - Math.min(...volts)) * 1000).toFixed(1)} mV
           <Plot data={d.cells} axis="cell_id" lines={["voltage"]} />
           Mean SOH by cycle (fraction)
           <Plot data={p.trend} axis="cycle" lines={["soh"]} />
+        </section>
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <section className="card">
+          <h2>Charging decision</h2>
+          <p>
+            {d.charging.last?.decision ?? "No evaluation"} · {d.charging.phase}
+          </p>
+          {d.charging.last && (
+            <>
+              <p>
+                {d.charging.last.permitted.toFixed(3)} A permitted · cell{" "}
+                {d.charging.last.limiting_cell} limits {d.charging.last.factor}
+              </p>
+              <ul>
+                {d.charging.last.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+        <section className="card">
+          <h2>BMS anomaly alerts</h2>
+          {d.anomaly
+            .filter((x) => x.status !== "Healthy")
+            .slice(0, 8)
+            .map((x) => (
+              <p key={x.cell_id}>
+                <button
+                  className="text-cyan-300"
+                  onClick={() => setSelectedCell(x.cell_id)}
+                >
+                  Cell {x.cell_id}
+                </button>{" "}
+                · {x.status} · {x.reasons[0]}
+              </p>
+            ))}
+          {!d.anomaly.some((x) => x.status !== "Healthy") && (
+            <p>No active anomaly alerts</p>
+          )}
         </section>
       </div>
       <section className="card">
