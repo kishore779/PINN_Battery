@@ -1,0 +1,28 @@
+{
+  "inputs": [
+    "soh",
+    "mean_temp_C",
+    "mean_c_rate",
+    "peak_stress_MPa",
+    "resistance_ohm"
+  ],
+  "window": 8,
+  "horizon": 20,
+  "target": "cumulative SOH loss x1000, cycles 1..20",
+  "mean": [
+    0.8830329737819881,
+    38.69505935215585,
+    1.2317201164640887,
+    21.085433370588635,
+    0.05581227202037265
+  ],
+  "std": [
+    0.10565383314808358,
+    9.007261341272251,
+    0.4181324706387675,
+    1.1828848448318,
+    0.010818645145586095
+  ],
+  "seed": 73,
+  "split": "zero-based cells 0:70 train, 70:85 validation, 85:100 test"
+}

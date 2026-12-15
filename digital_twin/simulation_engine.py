@@ -7,6 +7,9 @@ pack's risk rules, and appends to rolling history buffers. The web server only
 ever reads this engine's current snapshot -- it never blocks the simulation.
 """
 
+from .capacity import Capacity
+from .capacity.forecast import forecasts
+from .pack_config import RISK_THRESHOLDS
 import threading
 import time
 import collections
@@ -60,6 +63,8 @@ class SimulationEngine:
         self._log_event(
             "Simulation started", f"Scenario {DEFAULT_SCENARIO} loaded, pack idle."
         )
+        self.age = Capacity(self.params)
+        self.predictions = {}
         self._tick(0)
         if background:
             self._thread.start()
@@ -91,6 +96,8 @@ class SimulationEngine:
             self.events.clear()
             self.t_norm = 0
             self._last_risk = dict.fromkeys(self.history, "normal")
+            self.age = Capacity(self.params)
+            self.predictions = {}
             self._tick(0)
             self._log_event("Pack reset", "Degradation cleared, cycle counter zeroed.")
 
@@ -123,6 +130,8 @@ class SimulationEngine:
         if wrapped:
             self.cycle_count += 1
             self._apply_degradation(scen)
+            self.age.finish(self.cycle_count)
+            self.predictions = forecasts(self.age.rows)
 
         base_c_rate = scen["c_rate"]
         base_T_amb = scen["T_amb_C"]
@@ -187,6 +196,12 @@ class SimulationEngine:
                 )
             )
 
+        self.capacity = self.age.update(
+            list(snapshot.values()), 1 - self.t_norm, -3 * PARALLEL * base_c_rate
+        )
+        self.capacity.update(
+            cycle_count=self.cycle_count, watch_C=RISK_THRESHOLDS["T_watch_C"]
+        )
         self.cells = snapshot
         self._rank_anomalies()
 
@@ -220,6 +235,8 @@ class SimulationEngine:
             scen = SCENARIOS[self.scenario_key]
             return dict(
                 series=SERIES,
+                capacity=self.capacity,
+                forecasts=self.predictions,
                 parallel=PARALLEL,
                 events=self.event_log(),
                 scenario=self.scenario_key,

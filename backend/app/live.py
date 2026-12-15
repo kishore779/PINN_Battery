@@ -25,6 +25,30 @@ class Cell(BaseModel):
     sigma_t_MPa: float
     risk: str
     eff_c_rate: float
+    voltage: float
+    q0_ah: float
+    capacity_ah: float
+    soh: float
+    resistance: float
+    band: Literal["Good", "Watch", "Degraded"]
+
+
+class Point(BaseModel):
+    cycle: int
+    soh: float
+
+
+class Summary(BaseModel):
+    cycle_count: int
+    original_ah: float
+    capacity_ah: float
+    energy_wh: float
+    mean_soh: float
+    std_soh: float
+    spread: float
+    soc: float
+    watch_C: float
+    trend: list[Point]
 
 
 class Rank(BaseModel):
@@ -33,6 +57,8 @@ class Rank(BaseModel):
 
 
 class State(BaseModel):
+    capacity: Summary
+    forecasts: dict[str, list[list[float]]]
     series: int
     parallel: int
     events: list[Event]
@@ -88,3 +114,55 @@ async def stream(ws: WebSocket):
             await asyncio.sleep(0.7)
     except WebSocketDisconnect:
         pass
+
+
+from fastapi import HTTPException, Query
+from digital_twin.capacity.forecast import H, WINDOW
+
+
+@router.get("/api/capacity/pack")
+def capacity() -> Summary:
+    return snapshot().capacity
+
+
+@router.get("/api/capacity/cells")
+def cells() -> list[Cell]:
+    return snapshot().cells
+
+
+class Forecast(BaseModel):
+    cell_id: int
+    model: str
+    horizon: int
+    history: list[Point]
+    predictions: list[float]
+    linear: list[float]
+    persistence: list[float]
+
+
+@router.get("/api/capacity/cell/{id}/forecast")
+def forecast(
+    id: int, model: Literal["gru", "lstm"] = "gru", horizon: int = Query(H, ge=1, le=H)
+) -> Forecast:
+    e = get_engine()
+    with e.lock:
+        if id not in e.cells:
+            raise HTTPException(404, "Unknown cell")
+        if not e.predictions:
+            raise HTTPException(409, f"Need {WINDOW} complete cycles")
+
+        def values(name):
+            return e.predictions[name][id - 1][:horizon]
+
+        return Forecast(
+            cell_id=id,
+            model=model,
+            horizon=horizon,
+            predictions=values(model),
+            linear=values("linear"),
+            persistence=values("persistence"),
+            history=[
+                Point(cycle=t["cycle"], soh=row[id - 1, 0])
+                for t, row in zip(e.age.trend, e.age.rows)
+            ],
+        )
