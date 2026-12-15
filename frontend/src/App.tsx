@@ -1,3 +1,4 @@
+import ChargingAdvisor from "./pages/ChargingAdvisor"
 import { useState, useEffect, useCallback } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { path: "/cell", label: "Cell Inspection", icon: Cpu },
   { path: "/faults", label: "Fault Injection Studio", icon: Siren },
   { path: "/health", label: "Predictive Health", icon: Activity },
+  { path: "/charging", label: "Charging Advisor", icon: Activity },
   { path: "/multiphysics", label: "Multiphysics", icon: Zap },
   { path: "/anomaly", label: "Anomaly Detection", icon: AlertTriangle },
   { path: "/intervention", label: "BMS Intervention", icon: Wrench },
@@ -308,6 +310,7 @@ function AppInner() {
             <Route path="/cell" element={<CellInspection {...sharedProps} />} />
             <Route path="/faults" element={<FaultInjectionStudio {...sharedProps} />} />
             <Route path="/health" element={<PredictiveHealth {...sharedProps} />} />
+            <Route path="/charging" element={<ChargingAdvisor />} />
             <Route path="/multiphysics" element={<MultiphysicsInsights {...sharedProps} />} />
             <Route path="/anomaly" element={<AnomalyDetection {...sharedProps} />} />
             <Route path="/intervention" element={<BMSIntervention {...sharedProps} />} />
