@@ -19,6 +19,7 @@ export type Decision = {
 };
 export type State = {
   charging: {
+    history: { time: number; requested: number; permitted: number; applied: number }[];
     active: boolean;
     applied: number;
     last: Decision | null;

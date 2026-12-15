@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLive, type State, type Decision } from "../live";
 import { HealthScene } from "./BatteryTwin3D";
 import { Plot } from "./PredictiveHealth";
@@ -33,18 +33,7 @@ function Advisor({ data: d }: { data: State }) {
   const [form, set] = useState(matched);
   const [preview, show] = useState<Decision>();
   const [error, fail] = useState("");
-  const [history, append] = useState<
-    { time: number; requested: number; permitted: number; applied: number }[]
-  >([]);
-  useEffect(() => {
-    if (s.active && s.last) {
-      const { requested, permitted } = s.last;
-      append((old) => [
-        ...old.slice(-99),
-        { time: d.sim_time, requested, permitted, applied: s.applied },
-      ]);
-    }
-  }, [s, d.sim_time]);
+  const history = s.history;
   async function send(action: string) {
     fail("");
     try {

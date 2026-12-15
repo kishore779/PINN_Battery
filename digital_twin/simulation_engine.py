@@ -7,7 +7,7 @@ pack's risk rules, and appends to rolling history buffers. The web server only
 ever reads this engine's current snapshot -- it never blocks the simulation.
 """
 
-from .charging import Status, evaluate
+from .charging import Status, evaluate, Sample
 from .capacity import Capacity
 from .capacity.forecast import forecasts
 from .pack_config import RISK_THRESHOLDS
@@ -131,6 +131,8 @@ class SimulationEngine:
                 self.cells.values(),
                 self.capacity["soc"],
                 SCENARIOS[self.scenario_key]["intervention"],
+                TICK_SECONDS * self.speed / CYCLE_SECONDS,
+                self.capacity["capacity_ah"],
             )
             old = self.charge.last
             if (
@@ -170,6 +172,17 @@ class SimulationEngine:
         if charging:
             result = self.assess(self.profile, "step")
             self.charge.applied = result.permitted
+            self.charge.history = (
+                self.charge.history
+                + [
+                    Sample(
+                        time=self.sim_time,
+                        requested=result.requested,
+                        permitted=result.permitted,
+                        applied=self.charge.applied,
+                    )
+                ]
+            )[-100:]
             self.t_norm = max(
                 0,
                 self.t_norm

@@ -23,7 +23,15 @@ class Decision(BaseModel):
     limits: dict[str, float]
 
 
+class Sample(BaseModel):
+    time: float
+    requested: float
+    permitted: float
+    applied: float
+
+
 class Status(BaseModel):
+    history: list[Sample] = []
     active: bool = False
     applied: float = 0
     last: Decision | None = None
@@ -32,7 +40,7 @@ class Status(BaseModel):
     max_current: float = 3 * PARALLEL
 
 
-def limits(c, soc, s6=False):
+def limits(c, soc, s6=False, step_hours=0, capacity_ah=1):
     h = c["soh"]
     stress = max(abs(c["sigma_r_MPa"]), abs(c["sigma_t_MPa"]))
 
@@ -51,14 +59,16 @@ def limits(c, soc, s6=False):
         stress=cap * scale(stress, T["sigma_watch_MPa"], T["sigma_critical_MPa"]),
         taper=min(
             cap * scale(soc, 0.8, 0.999),
-            max(0, 1.2 * (1 - soc)) * PARALLEL / c["resistance"],
+            max(0, 1.2 * (1 - soc))
+            * PARALLEL
+            / (c["resistance"] + 1.2 * step_hours * PARALLEL / capacity_ah),
         ),
         anomaly=cap
         * min(risk, scale(1 - h, 0.1, 0.4), 0.65 if s6 and risk <= 0.5 else 1),
     )
 
 
-def evaluate(p, cells, soc, s6=False):
+def evaluate(p, cells, soc, s6=False, step_hours=0, capacity_ah=1):
     spec = Status()
     reasons = []
     if abs(p.nominal_voltage - spec.nominal_voltage) > 0.01:
@@ -73,7 +83,7 @@ def evaluate(p, cells, soc, s6=False):
         reasons.append("Unsupported charging mode.")
     if p.mode == "CC" and soc >= 0.8:
         reasons.append("CC-only charger cannot enter CV taper.")
-    rows = [(c["cell_id"], limits(c, soc, s6)) for c in cells]
+    rows = [(c["cell_id"], limits(c, soc, s6, step_hours, capacity_ah)) for c in cells]
     minima = {k: min(v[k] for _, v in rows) for k in rows[0][1]}
     limit, cid, factor = min((v, i, k) for i, row in rows for k, v in row.items())
     permitted = 0 if reasons or limit <= 0 else min(limit, p.rated_current)
