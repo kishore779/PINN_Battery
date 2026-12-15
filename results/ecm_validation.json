@@ -8,7 +8,7 @@
       "initial_soc": 0.75,
       "duration_s": 720.0,
       "samples": 121,
-      "spme_elapsed_s": 0.322589743998833,
+      "spme_elapsed_s": 0.3487260920010158,
       "voltage_rmse_V": 0.011672643014804012,
       "temperature_rmse_C": 0.2377490530674439
     },
@@ -18,7 +18,7 @@
       "initial_soc": 0.9,
       "duration_s": 720.0,
       "samples": 121,
-      "spme_elapsed_s": 0.32678658700024243,
+      "spme_elapsed_s": 0.3386752879996493,
       "voltage_rmse_V": 0.0187480231762224,
       "temperature_rmse_C": 0.5331222436014115
     },
@@ -28,7 +28,7 @@
       "initial_soc": 0.3,
       "duration_s": 720.0,
       "samples": 121,
-      "spme_elapsed_s": 0.32434733700210927,
+      "spme_elapsed_s": 0.3475103949967888,
       "voltage_rmse_V": 0.008477433594602648,
       "temperature_rmse_C": 0.1737458254745833
     }

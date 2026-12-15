@@ -21,6 +21,13 @@ def test_fault_ground_truth_and_current_coupling(monkeypatch):
     engine = SimulationEngine(False, PackConfig(4, 1, initial_soc=0.6), healthy=True)
     monkeypatch.setattr(live, "get_engine", lambda: engine)
     client = TestClient(app)
+    live_profile = dict(
+        nominal_voltage=14.4, max_voltage=16.8, rated_current=0.8, mode="CC-CV"
+    )
+    assert (
+        client.post("/api/charging/evaluate", json=live_profile).json()["decision"]
+        == "ALLOWED"
+    )
     fault = Fault(cell_id=3, kind="resistance", onset_s=70, severity=1, seed=65)
     assert (
         client.post("/api/faults/inject", json=fault.model_dump()).json()[0]["active"]
@@ -33,6 +40,12 @@ def test_fault_ground_truth_and_current_coupling(monkeypatch):
     assert engine.fault_truth()[0]["active"]
     assert engine.cells[3]["resistance"] > engine.cells[1]["resistance"] * 2
     assert engine.cells[3]["anomaly_status"] == "Abnormal"
+    changed = client.post("/api/charging/evaluate", json=live_profile).json()
+    assert changed["decision"] == "RESTRICTED"
+    assert changed["factor"] == "detector"
+    assert changed["limiting_cell"] == 3
+    assert changed["permitted"] < live_profile["rated_current"]
+
     profile = Profile(
         nominal_voltage=14.4, max_voltage=16.8, rated_current=0.8, mode="CC-CV"
     )

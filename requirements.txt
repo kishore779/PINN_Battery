@@ -6,6 +6,7 @@ python-multipart>=0.0.9
 
 torch>=2.6
 numpy>=1.26
+scipy>=1.11
 websockets>=13
 flask>=3
 flask-cors>=4

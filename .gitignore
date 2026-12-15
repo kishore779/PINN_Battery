@@ -1,8 +1,22 @@
-*.csv
-data/
-*.csv
-data/
-
+# Python environments and caches
 .venv/
 __pycache__/
+*.py[cod]
 .pytest_cache/
+
+# Frontend build and dependencies
+node_modules/
+frontend/dist/
+
+# Local inputs and outputs
+data/
+*.csv
+*.mat
+*.parquet
+*.log
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*

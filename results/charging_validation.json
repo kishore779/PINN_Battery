@@ -1,0 +1,445 @@
+{
+  "source": "Expected labels come from our own simulation policy. These are consistency checks.",
+  "correct": 34,
+  "labelled_cases": 34,
+  "violations": 0,
+  "cases": [
+    {
+      "field": "rated_current",
+      "value": 0.1,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 0.1,
+      "ceiling_A": 0.1,
+      "violation": false
+    },
+    {
+      "field": "rated_current",
+      "value": 3,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 3.0,
+      "ceiling_A": 3.0,
+      "violation": false
+    },
+    {
+      "field": "rated_current",
+      "value": 3.001,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 3,
+      "violation": false
+    },
+    {
+      "field": "nominal_voltage",
+      "value": 420,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "nominal_voltage",
+      "value": 359,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "max_voltage",
+      "value": 360,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "max_voltage",
+      "value": 419,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "max_voltage",
+      "value": 421,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "max_voltage",
+      "value": 420,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "mode",
+      "value": "CC",
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "mode",
+      "value": "variable-current",
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "mode",
+      "value": "pulse",
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "soc",
+      "value": 0,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "soc",
+      "value": 0.8,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "soc",
+      "value": 0.9,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.4924623115577889,
+      "ceiling_A": 1.4924623115577889,
+      "violation": false
+    },
+    {
+      "field": "soc",
+      "value": 0.998,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 0.015075376884422127,
+      "ceiling_A": 0.015075376884422127,
+      "violation": false
+    },
+    {
+      "field": "soc",
+      "value": 0.999,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": -1,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": 0,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": 45,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": 60,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.3333333333333333,
+      "ceiling_A": 1.3333333333333333,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": 71,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 0.1111111111111111,
+      "ceiling_A": 0.1111111111111111,
+      "violation": false
+    },
+    {
+      "field": "T_C",
+      "value": 72,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "sigma_r_MPa",
+      "value": -16,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "sigma_r_MPa",
+      "value": -22,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.3636363636363635,
+      "ceiling_A": 1.3636363636363635,
+      "violation": false
+    },
+    {
+      "field": "sigma_r_MPa",
+      "value": -27,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "sigma_t_MPa",
+      "value": 20,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.9090909090909092,
+      "ceiling_A": 1.9090909090909092,
+      "violation": false
+    },
+    {
+      "field": "sigma_t_MPa",
+      "value": 26,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 0.2727272727272727,
+      "ceiling_A": 0.2727272727272727,
+      "violation": false
+    },
+    {
+      "field": "sigma_t_MPa",
+      "value": 27,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "soh",
+      "value": 0.95,
+      "expected": "ALLOWED",
+      "observed": "ALLOWED",
+      "permitted_A": 2.0,
+      "ceiling_A": 2.0,
+      "violation": false
+    },
+    {
+      "field": "soh",
+      "value": 0.75,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.5,
+      "ceiling_A": 1.5,
+      "violation": false
+    },
+    {
+      "field": "soh",
+      "value": 0.59,
+      "expected": "REJECTED",
+      "observed": "REJECTED",
+      "permitted_A": 0.0,
+      "ceiling_A": 0,
+      "violation": false
+    },
+    {
+      "field": "q0_ah",
+      "value": 1.9,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.9,
+      "ceiling_A": 1.9,
+      "violation": false
+    },
+    {
+      "field": "resistance",
+      "value": 0.4,
+      "expected": "RESTRICTED",
+      "observed": "RESTRICTED",
+      "permitted_A": 1.4999999999999998,
+      "ceiling_A": 1.4999999999999998,
+      "violation": false
+    }
+  ],
+  "fault_coupling": [
+    {
+      "case": "strong resistance fault",
+      "seed": 65,
+      "severity": 1.0,
+      "status": "Abnormal",
+      "before": {
+        "decision": "ALLOWED",
+        "reasons": [
+          "Cell 1 sets the stress ceiling at 2.222 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.8,
+        "limiting_cell": 1,
+        "factor": "stress",
+        "limits": {
+          "detector": 3.0,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 2.2218761444091797,
+          "taper": 3.0,
+          "anomaly": 2.55
+        }
+      },
+      "after": {
+        "decision": "RESTRICTED",
+        "reasons": [
+          "Cell 3 sets the detector ceiling at 0.240 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.24,
+        "limiting_cell": 3,
+        "factor": "detector",
+        "limits": {
+          "detector": 0.24,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 1.8706195137717505,
+          "taper": 2.720930188894272,
+          "anomaly": 2.55
+        }
+      },
+      "violation": false
+    },
+    {
+      "case": "mild resistance fault",
+      "seed": 65,
+      "severity": 0.2,
+      "status": "Warning",
+      "before": {
+        "decision": "ALLOWED",
+        "reasons": [
+          "Cell 1 sets the stress ceiling at 2.222 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.8,
+        "limiting_cell": 1,
+        "factor": "stress",
+        "limits": {
+          "detector": 3.0,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 2.2218761444091797,
+          "taper": 3.0,
+          "anomaly": 2.55
+        }
+      },
+      "after": {
+        "decision": "ALLOWED",
+        "reasons": [
+          "Cell 4 sets the stress ceiling at 1.850 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.8,
+        "limiting_cell": 4,
+        "factor": "stress",
+        "limits": {
+          "detector": 3.0,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 1.8498141548850318,
+          "taper": 3.0,
+          "anomaly": 2.55
+        }
+      },
+      "violation": false
+    },
+    {
+      "case": "healthy control",
+      "seed": 65,
+      "severity": 0.0,
+      "status": "Warning",
+      "before": {
+        "decision": "ALLOWED",
+        "reasons": [
+          "Cell 1 sets the stress ceiling at 2.222 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.8,
+        "limiting_cell": 1,
+        "factor": "stress",
+        "limits": {
+          "detector": 3.0,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 2.2218761444091797,
+          "taper": 3.0,
+          "anomaly": 2.55
+        }
+      },
+      "after": {
+        "decision": "ALLOWED",
+        "reasons": [
+          "Cell 4 sets the stress ceiling at 1.840 A."
+        ],
+        "requested": 0.8,
+        "permitted": 0.8,
+        "limiting_cell": 4,
+        "factor": "stress",
+        "limits": {
+          "detector": 3.0,
+          "health": 2.994046312547468,
+          "temperature": 3.0,
+          "stress": 1.8401553414084693,
+          "taper": 3.0,
+          "anomaly": 2.55
+        }
+      },
+      "violation": false
+    }
+  ]
+}

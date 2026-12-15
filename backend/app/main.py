@@ -21,7 +21,7 @@ app.add_middleware(
 
 ROOT = Path(__file__).parent.parent.parent
 DATA = ROOT / "data" / "demo"
-PROJECT = ROOT / "PINN_EV_BATTERY_PROJECT"
+PROJECT = ROOT / "archive" / "PINN_EV_BATTERY_PROJECT"
 
 
 def _load_json(path: Path) -> Any:
